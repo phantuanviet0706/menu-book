@@ -1,10 +1,11 @@
 import { useMemo } from "react";
+import "./app.css";
 
 /**
  * HQ1976 – Gallery cuộn dọc full màn hình (CSS thuần)
- * - 18 ảnh, mỗi ảnh chiếm trọn 1 viewport (100vh), cuộn snap-y.
- * - Hai chế độ: "fullscreen" (fit màn, không méo/crop) và "original" (giữ nguyên size, không upscale).
- * - Ảnh tự động quét từ thư mục /src/assets/menu (Vite).
+ * - Ảnh chiếm trọn 1 viewport (100vh), cuộn snap-y.
+ * - Hai chế độ fit: "fullscreen" (fit màn) và "original" (giữ nguyên).
+ * - Ảnh tự quét trong /src/assets/menu (Vite).
  */
 
 type FitMode = "fullscreen" | "original";
@@ -27,18 +28,50 @@ const IMAGES: string[] = Object.entries(modules)
   .sort((a, b) => collator.compare(a[0], b[0]))
   .map(([, url]) => url);
 
-// ---- UI nhỏ: Brand ----
-function BrandBadge() {
+// ---- Thông tin biển hiệu ----
+const SIGN_INFO = {
+  brand: "Hội Quán 1976",
+  code: "462",
+  area: "Đội Cấn – Cống Vị",
+  phonesDisplay: ["024.221.10329", "0961.668.839"],
+  phonesDial: ["02422110329", "0961668839"],
+};
+
+function SignBanner() {
   return (
-    <div className="brand-badge">
-      <span className="brand-logo" aria-hidden>
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="var(--ivory)">
-          <path d="M5 8c2-2 4-3 7-3s5 1 7 3c1 1 1 3 0 4l-2 2-1-1 1-1c1-1 1-2 0-3-1-1-3-2-5-2s-4 1-5 2c-1 1-1 2 0 3l1 1-1 1-2-2c-1-1-1-3 0-4Z" />
-        </svg>
-      </span>
-      <div className="brand-name">
-        <div className="brand-sub">Trâu Kinh Bắc</div>
-        <div className="brand-title">Hội Quán 1976</div>
+    <div
+      className="sign-banner"
+      role="banner"
+      aria-label="Thông tin Hội Quán 1976"
+    >
+      <div className="sb-left">
+        <div className="sb-line1">
+          <span className="sb-name">
+            HỘI QUÁN <b>1976</b>
+          </span>
+        </div>
+        <div className="sb-sub">{SIGN_INFO.code + " " + SIGN_INFO.area}</div>
+      </div>
+
+      <div className="sb-right" aria-label="Số điện thoại liên hệ">
+        <div className="sb-phone-title">ĐT:</div>
+        <a
+          className="sb-phone"
+          href={`tel:${SIGN_INFO.phonesDial[0]}`}
+          aria-label={`Gọi ${SIGN_INFO.phonesDisplay[0]}`}
+        >
+          {SIGN_INFO.phonesDisplay[0]}
+        </a>
+        <span className="sb-dot" aria-hidden>
+          •
+        </span>
+        <a
+          className="sb-phone"
+          href={`tel:${SIGN_INFO.phonesDial[1]}`}
+          aria-label={`Gọi ${SIGN_INFO.phonesDisplay[1]}`}
+        >
+          {SIGN_INFO.phonesDisplay[1]}
+        </a>
       </div>
     </div>
   );
@@ -56,33 +89,23 @@ function Slide({
 }) {
   return (
     <section className="slide">
-      {/* overlay tạo chiều sâu */}
+      {/* overlay tạo chiều sâu nhẹ */}
       <div
         className="overlay"
         aria-hidden
         style={{
           background:
-            "radial-gradient(80% 60% at 50% 30%, var(--green)22, transparent 60%)," +
-            "radial-gradient(60% 60% at 90% -10%, var(--terracotta)22, transparent 60%)",
+            "radial-gradient(80% 60% at 50% 30%, var(--overlay-1), transparent 60%)," +
+            "radial-gradient(60% 60% at 90% -10%, var(--overlay-2), transparent 60%)",
         }}
       />
-      {fitMode === "fullscreen" ? (
-        <img
-          src={src}
-          alt={alt || "Ảnh món"}
-          className="fullscreen"
-          loading="lazy"
-          decoding="async"
-        />
-      ) : (
-        <img
-          src={src}
-          alt={alt || "Ảnh món"}
-          className="original"
-          loading="lazy"
-          decoding="async"
-        />
-      )}
+      <img
+        src={src}
+        alt={alt || "Ảnh món"}
+        className={fitMode === "fullscreen" ? "fullscreen" : "original"}
+        loading="lazy"
+        decoding="async"
+      />
     </section>
   );
 }
@@ -96,8 +119,7 @@ export default function App({ images }: { images?: string[] }) {
   return (
     <main className="menu-root">
       <header className="menu-header">
-        <BrandBadge />
-        {/* <FitToggle fitMode={fitMode} setFitMode={setFitMode} /> */}
+        <SignBanner />
       </header>
 
       <div className="menu-content">
@@ -106,7 +128,7 @@ export default function App({ images }: { images?: string[] }) {
         ))}
       </div>
 
-      <footer className="footer">© Hội Quán 1976</footer>
+      <footer className="footer">© {SIGN_INFO.brand}</footer>
     </main>
   );
 }
